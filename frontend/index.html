@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fuel Payment Reconciliation System</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1>⛽ Fuel Payment Reconciliation System</h1>
+            <div class="price-badge">
+                Current Price: <span id="currentPrice">₹98.00</span>/liter
+                <button class="edit-price-btn" onclick="openPriceModal()">✏️ Edit</button>
+            </div>
+        </header>
+
+        <!-- Main Grid -->
+        <div class="main-grid">
+            <!-- Left Panel - Fuel Entry -->
+            <div class="panel">
+                <div class="panel-header">
+                    <h2>⛽ Fuel Dispensed</h2>
+                </div>
+                <form id="fuelForm" class="entry-form">
+                    <div class="form-group">
+                        <label>Pump ID</label>
+                        <select id="fuelPumpId" required>
+                            <option value="Pump 1">Pump 1</option>
+                            <option value="Pump 2">Pump 2</option>
+                            <option value="Pump 3">Pump 3</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Liters</label>
+                        <input type="number" id="liters" step="0.01" required placeholder="e.g., 5.00">
+                    </div>
+                    <div class="form-group">
+                        <label>Price per Liter (₹)</label>
+                        <input type="number" id="pricePerLiter" step="0.01" required placeholder="Auto-filled">
+                    </div>
+                    <div class="form-group">
+                        <label>Expected Amount (₹)</label>
+                        <input type="text" id="expectedAmount" readonly disabled>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Record Fuel Dispense</button>
+
+                </form>
+            </div>
+
+            <!-- Right Panel - Payment Entry -->
+            <div class="panel">
+                <div class="panel-header">
+                    <h2>💳 Payment Received</h2>
+                </div>
+                <form id="paymentForm" class="entry-form">
+                    <div class="form-group">
+                        <label>Pump ID</label>
+                        <select id="paymentPumpId" required>
+                            <option value="Pump 1">Pump 1</option>
+                            <option value="Pump 2">Pump 2</option>
+                            <option value="Pump 3">Pump 3</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Amount (₹)</label>
+                        <input type="number" id="amount" step="0.01" required placeholder="e.g., 490.00">
+                    </div>
+                    <button type="submit" class="btn btn-success">Record Payment</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Statistics Cards -->
+        <div class="stats-grid" id="statsGrid">
+            <!-- Stats will be loaded here -->
+        </div>
+
+        <!-- Tabs for Data Display -->
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('fuels')">⛽ Fuel Records</button>
+            <button class="tab-btn" onclick="switchTab('payments')">💰 Payment Records</button>
+            <button class="tab-btn" onclick="switchTab('matches')">🔗 Matches</button>
+            <button class="tab-btn" onclick="switchTab('unmatched')">⚠️ Unmatched</button>
+            <button class="tab-btn" onclick="switchTab('reconciliation')">📊 Reconciliation</button>
+            <button class="tab-btn" onclick="switchTab('settlement')">💰 Settlement Report</button>
+        </div>
+
+        <!-- Data Tables -->
+        <div id="fuelsTab" class="tab-content active">
+            <div class="table-container">
+                <table id="fuelsTable">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Pump</th>
+                            <th>Liters</th>
+                            <th>Price/L</th>
+                            <th>Amount (₹)</th>
+                            <th>Time</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="paymentsTab" class="tab-content">
+            <div class="table-container">
+                <table id="paymentsTable">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Pump</th>
+                            <th>Amount (₹)</th>
+                            <th>Time</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="matchesTab" class="tab-content">
+            <div class="table-container">
+                <table id="matchesTable">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Fuel ID</th>
+                            <th>Payment ID</th>
+                            <th>Confidence</th>
+                            <th>Time</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="unmatchedTab" class="tab-content">
+            <div class="table-container">
+                <h3>Unmatched Fuels</h3>
+                <table id="unmatchedFuelsTable">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Pump</th>
+                            <th>Liters</th>
+                            <th>Amount</th>
+                            <th>Time</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+                <h3 style="margin-top: 20px;">Unmatched Payments</h3>
+                <table id="unmatchedPaymentsTable">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Pump</th>
+                            <th>Amount</th>
+                            <th>Time</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="reconciliationTab" class="tab-content">
+            <div class="table-container">
+                <table id="reconciliationTable">
+                    <thead>
+                        <tr>
+                            <th>Pump</th>
+                            <th>Fuel Amount (₹)</th>
+                            <th>Payment Amount (₹)</th>
+                            <th>Difference (₹)</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Replace the History tab content with Settlement tab -->
+    <div id="settlementTab" class="tab-content">
+        <div class="settlement-container">
+            <!-- Overall Status Card -->
+            <div class="status-card" id="overallStatusCard">
+                <h2>Settlement Summary</h2>
+                <div class="overall-status" id="overallStatus"></div>
+                <div class="total-amounts">
+                    <div class="amount-card">
+                        <h3>Total to Collect</h3>
+                        <div class="amount" id="totalToCollect">₹0</div>
+                        <small>From pumps that overpaid</small>
+                    </div>
+                    <div class="amount-card">
+                        <h3>Total to Distribute</h3>
+                        <div class="amount" id="totalToPay">₹0</div>
+                        <small>To pumps that need money</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pump Balances Table -->
+            <div class="table-container">
+                <h3>Current Pump Balances</h3>
+                <table id="pumpBalancesTable">
+                    <thead>
+                        <tr>
+                            <th>Pump</th>
+                            <th>Fuel Sold (₹)</th>
+                            <th>Payment Received (₹)</th>
+                            <th>Net Balance (₹)</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+
+            <!-- Settlement Plan -->
+            <div class="settlement-plan">
+                <h3>💰 Settlement Plan (Money Transfers Needed)</h3>
+                <div id="settlementPlan" class="settlement-list">
+                    <!-- Settlements will be listed here -->
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="settlement-actions">
+                <button onclick="markSettlementsCompleted()" class="btn btn-success">✓ Mark All as Settled</button>
+                <button onclick="refreshSettlement()" class="btn btn-primary">🔄 Refresh Report</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Price Edit Modal -->
+    <div id="priceModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closePriceModal()">&times;</span>
+            <h2>Update Fuel Price</h2>
+            <input type="number" id="newPrice" step="0.01" placeholder="Enter price per liter">
+            <button onclick="updatePrice()" class="btn btn-primary">Update</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
